@@ -108,6 +108,37 @@ document.querySelectorAll('.service-card').forEach((card) => {
   });
 });
 
+// Лайтбокс галереи.
+function createLightbox() {
+  const overlay = document.createElement('div');
+  overlay.className = 'lightbox';
+  overlay.hidden = true;
+  const img = document.createElement('img');
+  img.alt = '';
+  overlay.append(img);
+
+  function close() {
+    overlay.hidden = true;
+  }
+  function open(src) {
+    img.src = src;
+    overlay.hidden = false;
+  }
+
+  overlay.addEventListener('click', close);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
+  });
+  return { overlay, open };
+}
+
+const lightbox = createLightbox();
+document.body.append(lightbox.overlay);
+
+document.querySelectorAll('.gallery-item').forEach((item) => {
+  item.addEventListener('click', () => lightbox.open(item.dataset.full));
+});
+
 // Плавное появление секций при скролле.
 const revealObserver = new IntersectionObserver(
   (entries) => {
