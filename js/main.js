@@ -108,21 +108,38 @@ document.querySelectorAll('.service-card').forEach((card) => {
   });
 });
 
-// Лайтбокс галереи.
+// Лайтбокс галереи: фото и видео.
 function createLightbox() {
   const overlay = document.createElement('div');
   overlay.className = 'lightbox';
   overlay.hidden = true;
   const img = document.createElement('img');
   img.alt = '';
-  overlay.append(img);
+  const video = document.createElement('video');
+  video.controls = true;
+  video.playsInline = true;
+  video.addEventListener('click', (e) => e.stopPropagation());
+  overlay.append(img, video);
 
   function close() {
     overlay.hidden = true;
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
   }
-  function open(src) {
-    img.src = src;
-    overlay.hidden = false;
+  function open(src, isVideo) {
+    if (isVideo) {
+      img.hidden = true;
+      video.hidden = false;
+      video.src = src;
+      overlay.hidden = false;
+    } else {
+      video.pause();
+      video.hidden = true;
+      img.hidden = false;
+      img.src = src;
+      overlay.hidden = false;
+    }
   }
 
   overlay.addEventListener('click', close);
@@ -136,7 +153,9 @@ const lightbox = createLightbox();
 document.body.append(lightbox.overlay);
 
 document.querySelectorAll('.gallery-item').forEach((item) => {
-  item.addEventListener('click', () => lightbox.open(item.dataset.full));
+  item.addEventListener('click', () =>
+    lightbox.open(item.dataset.full, item.dataset.type === 'video')
+  );
 });
 
 // Плавное появление секций при скролле.
