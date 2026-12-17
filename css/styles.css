@@ -344,6 +344,18 @@ a { color: var(--amber); }
   gap: 32px;
 }
 
+.equipment-media {
+  margin: 0;
+}
+
+.equipment-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+
 .equipment-text p {
   color: var(--text-dim);
 }
