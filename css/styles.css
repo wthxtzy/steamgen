@@ -356,6 +356,12 @@ a { color: var(--amber); }
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
 }
 
+.equipment-media img.equipment-cutout {
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 24px 32px rgba(0, 0, 0, 0.45));
+}
+
 .equipment-text p {
   color: var(--text-dim);
 }
