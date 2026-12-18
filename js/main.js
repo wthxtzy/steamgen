@@ -108,22 +108,36 @@ document.querySelectorAll('.service-card').forEach((card) => {
   });
 });
 
-// Лайтбокс галереи: фото и видео, свайпы, перетаскивание мышью и стрелки клавиатуры.
+// Лайтбокс галереи: бесконечная лента кадров — как системная галерея на телефоне.
+// Кадр следует за пальцем, переход едет по ленте без «отскока», соседние кадры
+// предзагружены, поэтому свайп мгновенный.
 function createLightbox() {
   const overlay = document.createElement('div');
   overlay.className = 'lightbox';
   overlay.hidden = true;
-  const media = document.createElement('div');
-  media.className = 'lightbox-media';
-  const img = document.createElement('img');
-  img.alt = '';
-  const video = document.createElement('video');
-  video.controls = true;
-  video.playsInline = true;
-  video.addEventListener('click', (e) => e.stopPropagation());
-  const caption = document.createElement('p');
-  caption.className = 'lightbox-caption';
-  media.append(img, video, caption);
+
+  const track = document.createElement('div');
+  track.className = 'lightbox-track';
+  // Три слайда: сосед слева, текущий кадр, сосед справа. После каждого
+  // перехода слайды перезаполняются вокруг нового кадра — лента бесконечна.
+  const slides = [0, 1, 2].map(() => {
+    const slide = document.createElement('div');
+    slide.className = 'lightbox-slide';
+    const img = document.createElement('img');
+    img.alt = '';
+    img.draggable = false;
+    const video = document.createElement('video');
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = 'none';
+    video.addEventListener('click', (e) => e.stopPropagation());
+    const caption = document.createElement('p');
+    caption.className = 'lightbox-caption';
+    slide.append(img, video, caption);
+    track.append(slide);
+    return { slide, img, video, caption };
+  });
+  overlay.append(track);
 
   const prevBtn = document.createElement('button');
   prevBtn.className = 'lightbox-nav lightbox-prev';
@@ -143,97 +157,193 @@ function createLightbox() {
   [prevBtn, nextBtn, closeBtn].forEach((btn) =>
     btn.addEventListener('click', (e) => e.stopPropagation())
   );
-  overlay.append(media, prevBtn, nextBtn, closeBtn);
+  overlay.append(prevBtn, nextBtn, closeBtn);
 
   const items = [...document.querySelectorAll('.gallery-item')].map((item) => ({
     src: item.dataset.full,
+    poster: item.querySelector('img')?.getAttribute('src') || '',
     isVideo: item.dataset.type === 'video',
     caption: item.dataset.caption || '',
   }));
   let index = 0;
+  let animating = false;
   let dragJustHappened = false;
 
-  function stopVideo() {
-    video.pause();
-    video.removeAttribute('src');
-    video.load();
+  const wrap = (i) => (i + items.length) % items.length;
+
+  // Ширина слайда равна ширине ленты — каждый слайд занимает 100% её ширины.
+  function slideWidth() {
+    return track.clientWidth || window.innerWidth;
   }
 
-  function show(nextIndex) {
-    // Зацикливаем просмотр: после последнего кадра — снова первый.
-    index = (nextIndex + items.length) % items.length;
-    const item = items[index];
-    if (item.isVideo) {
-      img.hidden = true;
-      video.hidden = false;
-      video.src = item.src;
+  function stopVideo(slide) {
+    slide.video.pause();
+    slide.video.removeAttribute('src');
+    slide.video.load();
+  }
+
+  // Заполняет слайд конкретным кадром. Активный слайд показывает видео,
+  // соседние — только постер-превью, чтобы свайп был мгновенным.
+  function fillSlide(slide, item, isActive) {
+    if (item.isVideo && isActive) {
+      slide.video.hidden = false;
+      if (slide.video.getAttribute('src') !== item.src) {
+        slide.video.src = item.src;
+        // Постер держим на экране, пока видео не готово к воспроизведению.
+        slide.img.hidden = false;
+        slide.video.addEventListener(
+          'canplay',
+          () => {
+            slide.img.hidden = true;
+          },
+          { once: true }
+        );
+      } else {
+        slide.img.hidden = true;
+      }
     } else {
-      // Уходим с видео — полностью останавливаем и выгружаем его.
-      stopVideo();
-      video.hidden = true;
-      img.hidden = false;
-      img.src = item.src;
+      // Видео на неактивном слайде выгружаем — память не течёт.
+      stopVideo(slide);
+      slide.video.hidden = true;
+      slide.img.hidden = false;
+      // У видео на соседнем слайде показываем постер вместо самого видео.
+      const src = item.isVideo ? item.poster : item.src;
+      if (slide.img.getAttribute('src') !== src) slide.img.src = src;
     }
-    // Подпись описывает, что происходит в кадре или ролике.
-    caption.textContent = item.caption;
-    caption.hidden = !item.caption;
-    media.style.transition = '';
-    media.style.transform = '';
+    slide.caption.textContent = item.caption;
+    slide.caption.hidden = !item.caption;
+  }
+
+  // Ставит ленту в центральное положение без анимации.
+  function snapToCenter() {
+    track.style.transition = 'none';
+    track.style.transform = `translateX(${-slideWidth()}px)`;
+    // Фиксируем позицию до следующей анимации, чтобы не было скачка.
+    track.offsetHeight;
+  }
+
+  // Полное заполнение ленты: открыть лайтбокс или изменить размер окна.
+  function renderAll() {
+    fillSlide(slides[0], items[wrap(index - 1)], false);
+    fillSlide(slides[1], items[index], true);
+    fillSlide(slides[2], items[wrap(index + 1)], false);
+    snapToCenter();
+  }
+
+  // Завершение перехода: кадр, к которому приехали, уже показан на своём
+  // слайде, поэтому «вращаем» слайды (flex-order, без перестройки DOM —
+  // чтобы не сбрасывать медиаэлементы) и перезаполняем только ушедшие за край.
+  // Картинка текущего кадра не перезагружается — подпись всегда ей соответствует.
+  function settle(dir) {
+    index = wrap(index + dir);
+    if (dir > 0) slides.push(slides.shift());
+    else slides.unshift(slides.pop());
+    slides.forEach((s, i) => {
+      s.slide.style.order = i;
+    });
+    fillSlide(slides[0], items[wrap(index - 1)], false);
+    fillSlide(slides[2], items[wrap(index + 1)], false);
+    // Слайд в центре мог быть видеососедом — переводим его на видео.
+    fillSlide(slides[1], items[index], true);
+    snapToCenter();
+    animating = false;
+  }
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Плавно едет к target (px), затем один раз вызывает onDone.
+  function animateTo(target, onDone) {
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      track.removeEventListener('transitionend', finish);
+      onDone();
+    };
+    if (prefersReducedMotion.matches) {
+      finish();
+      return;
+    }
+    track.style.transition = 'transform 0.25s ease-out';
+    track.style.transform = `translateX(${target}px)`;
+    track.addEventListener('transitionend', finish);
+    // Страховка, если transitionend не придёт (вкладка в фоне).
+    setTimeout(finish, 400);
+  }
+
+  function shift(dir) {
+    if (animating) return;
+    animating = true;
+    animateTo(-slideWidth() * (1 + dir), () => settle(dir));
   }
 
   function close() {
     overlay.hidden = true;
-    stopVideo();
+    slides.forEach(stopVideo);
   }
 
   function open(startIndex) {
-    show(startIndex);
+    index = wrap(startIndex);
     overlay.hidden = false;
+    renderAll();
   }
 
-  const next = () => show(index + 1);
-  const prev = () => show(index - 1);
-  prevBtn.addEventListener('click', prev);
-  nextBtn.addEventListener('click', next);
+  prevBtn.addEventListener('click', () => shift(-1));
+  nextBtn.addEventListener('click', () => shift(1));
   closeBtn.addEventListener('click', close);
 
-  // Свайп (палец) и перетаскивание (мышь): общий порог и логика.
+  // Свайп (палец) и перетаскивание (мышь): лента едет за пальцем 1:1,
+  // быстрый короткий жест («флик») тоже листает кадр.
   const SWIPE_THRESHOLD = 50;
+  const FLICK_THRESHOLD = 30;
+  const FLICK_MS = 250;
   let startX = null;
   let startY = null;
+  let startT = 0;
   let dragging = false;
 
   function press(x, y) {
-    if (overlay.hidden) return;
+    if (overlay.hidden || animating) return;
     startX = x;
     startY = y;
+    startT = performance.now();
   }
+
   function move(x, y) {
-    if (startX === null) return;
+    if (startX === null || animating) return;
     const dx = x - startX;
     const dy = y - startY;
     if (!dragging && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
       dragging = true;
     }
     if (dragging) {
-      // Кадр следует за пальцем/мышью без инерции.
-      media.style.transition = 'none';
-      media.style.transform = `translateX(${dx}px)`;
+      track.style.transition = 'none';
+      track.style.transform = `translateX(${-slideWidth() + dx}px)`;
     }
   }
+
   function release(x, y) {
     if (startX === null) return;
     const dx = x - startX;
     const dy = y - startY;
+    const elapsed = performance.now() - startT;
     startX = startY = null;
     if (!dragging) return;
     dragging = false;
     dragJustHappened = true;
     setTimeout(() => { dragJustHappened = false; }, 0);
-    media.style.transition = '';
-    media.style.transform = '';
-    if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) {
-      if (dx < 0) next(); else prev();
+    const horizontal = Math.abs(dx) > Math.abs(dy);
+    const passed =
+      horizontal &&
+      (Math.abs(dx) > SWIPE_THRESHOLD ||
+        (Math.abs(dx) > FLICK_THRESHOLD && elapsed < FLICK_MS));
+    animating = true;
+    if (passed) {
+      const dir = dx < 0 ? 1 : -1;
+      animateTo(-slideWidth() * (1 + dir), () => settle(dir));
+    } else {
+      // Недолистали — лента мягко возвращается на текущий кадр.
+      animateTo(-slideWidth(), () => { animating = false; });
     }
   }
 
@@ -247,6 +357,10 @@ function createLightbox() {
   document.addEventListener('mousemove', (e) => move(e.clientX, e.clientY));
   document.addEventListener('mouseup', (e) => release(e.clientX, e.clientY));
 
+  window.addEventListener('resize', () => {
+    if (!overlay.hidden) renderAll();
+  });
+
   overlay.addEventListener('click', () => {
     // Клик, которым закончили перетаскивание, не должен закрывать лайтбокс.
     if (!dragJustHappened) close();
@@ -255,8 +369,8 @@ function createLightbox() {
   document.addEventListener('keydown', (e) => {
     if (overlay.hidden) return;
     if (e.key === 'Escape') close();
-    if (e.key === 'ArrowRight') next();
-    if (e.key === 'ArrowLeft') prev();
+    if (e.key === 'ArrowRight') shift(1);
+    if (e.key === 'ArrowLeft') shift(-1);
   });
 
   return { overlay, open };

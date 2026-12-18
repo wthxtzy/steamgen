@@ -500,6 +500,9 @@ a { color: var(--amber); }
   place-items: center;
   padding: 24px;
   background: rgba(16, 22, 29, 0.92);
+  /* Горизонтальные жесты обрабатывает лента, вертикаль — браузер. */
+  touch-action: pan-y;
+  overflow: hidden;
 }
 
 .lightbox[hidden] {
@@ -509,13 +512,26 @@ a { color: var(--amber); }
 .lightbox img,
 .lightbox video {
   max-width: 100%;
-  max-height: 80vh;
+  max-height: 78vh;
   border-radius: 12px;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-.lightbox-media {
-  max-width: 100%;
-  transition: transform 0.2s ease;
+/* Бесконечная лента: три слайда в ряд, видно только центральный. */
+.lightbox-track {
+  display: flex;
+  width: 100%;
+  will-change: transform;
+}
+
+.lightbox-slide {
+  flex: 0 0 100%;
+  min-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
 .lightbox-caption {
