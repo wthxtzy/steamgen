@@ -121,7 +121,9 @@ function createLightbox() {
   video.controls = true;
   video.playsInline = true;
   video.addEventListener('click', (e) => e.stopPropagation());
-  media.append(img, video);
+  const caption = document.createElement('p');
+  caption.className = 'lightbox-caption';
+  media.append(img, video, caption);
 
   const prevBtn = document.createElement('button');
   prevBtn.className = 'lightbox-nav lightbox-prev';
@@ -146,6 +148,7 @@ function createLightbox() {
   const items = [...document.querySelectorAll('.gallery-item')].map((item) => ({
     src: item.dataset.full,
     isVideo: item.dataset.type === 'video',
+    caption: item.dataset.caption || '',
   }));
   let index = 0;
   let dragJustHappened = false;
@@ -171,6 +174,9 @@ function createLightbox() {
       img.hidden = false;
       img.src = item.src;
     }
+    // Подпись описывает, что происходит в кадре или ролике.
+    caption.textContent = item.caption;
+    caption.hidden = !item.caption;
     media.style.transition = '';
     media.style.transform = '';
   }

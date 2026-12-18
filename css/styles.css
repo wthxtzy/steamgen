@@ -518,6 +518,19 @@ a { color: var(--amber); }
   transition: transform 0.2s ease;
 }
 
+.lightbox-caption {
+  margin: 10px auto 0;
+  max-width: min(90vw, 640px);
+  color: var(--text-dim);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.lightbox-caption[hidden] {
+  display: none;
+}
+
 .lightbox-nav {
   position: absolute;
   top: 50%;
