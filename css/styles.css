@@ -500,8 +500,12 @@ a { color: var(--amber); }
   place-items: center;
   padding: 24px;
   background: rgba(16, 22, 29, 0.92);
-  /* Горизонтальные жесты обрабатывает лента, вертикаль — браузер. */
-  touch-action: pan-y;
+  /* Все жесты обрабатывает лента: страница за лайтбоксом не прокручивается. */
+  touch-action: none;
+  overflow: hidden;
+}
+
+body.lightbox-open {
   overflow: hidden;
 }
 
@@ -511,8 +515,10 @@ a { color: var(--amber); }
 
 .lightbox img,
 .lightbox video {
-  max-width: 100%;
+  width: 100%;
+  height: auto;
   max-height: 78vh;
+  object-fit: contain;
   border-radius: 12px;
   user-select: none;
   -webkit-user-drag: none;

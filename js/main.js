@@ -279,6 +279,7 @@ function createLightbox() {
 
   function close() {
     overlay.hidden = true;
+    document.body.classList.remove('lightbox-open');
     slides.forEach(stopVideo);
   }
 
@@ -286,6 +287,8 @@ function createLightbox() {
     index = wrap(startIndex);
     overlay.hidden = false;
     renderAll();
+    // Страница за лайтбоксом не должна прокручиваться.
+    document.body.classList.add('lightbox-open');
   }
 
   prevBtn.addEventListener('click', () => shift(-1));
