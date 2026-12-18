@@ -522,6 +522,7 @@ body.lightbox-open {
   border-radius: 12px;
   user-select: none;
   -webkit-user-drag: none;
+  cursor: grab;
 }
 
 /* Бесконечная лента: три слайда в ряд, видно только центральный. */

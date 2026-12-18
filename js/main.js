@@ -185,6 +185,9 @@ function createLightbox() {
   // Заполняет слайд конкретным кадром. Активный слайд показывает видео,
   // соседние — только постер-превью, чтобы свайп был мгновенным.
   function fillSlide(slide, item, isActive) {
+    // При смене кадра зум сбрасывается — трансформы чистятся.
+    slide.img.style.transform = '';
+    slide.video.style.transform = '';
     if (item.isVideo && isActive) {
       slide.video.hidden = false;
       if (slide.video.getAttribute('src') !== item.src) {
@@ -224,6 +227,9 @@ function createLightbox() {
 
   // Полное заполнение ленты: открыть лайтбокс или изменить размер окна.
   function renderAll() {
+    zoomScale = 1;
+    zoomX = 0;
+    zoomY = 0;
     fillSlide(slides[0], items[wrap(index - 1)], false);
     fillSlide(slides[1], items[index], true);
     fillSlide(slides[2], items[wrap(index + 1)], false);
@@ -245,6 +251,10 @@ function createLightbox() {
     fillSlide(slides[2], items[wrap(index + 1)], false);
     // Слайд в центре мог быть видеососедом — переводим его на видео.
     fillSlide(slides[1], items[index], true);
+    // Зум не переходит на соседний кадр.
+    zoomScale = 1;
+    zoomX = 0;
+    zoomY = 0;
     snapToCenter();
     animating = false;
   }
@@ -300,20 +310,127 @@ function createLightbox() {
   const SWIPE_THRESHOLD = 50;
   const FLICK_THRESHOLD = 30;
   const FLICK_MS = 250;
+  const MAX_ZOOM = 3;
   let startX = null;
   let startY = null;
   let startT = 0;
   let dragging = false;
+
+  // --- Зум кадра: щипок, двойной тап, колесо мыши, пан перетаскиванием ---
+  let zoomScale = 1;
+  let zoomX = 0;
+  let zoomY = 0;
+  let pinchBaseDist = 0;
+  let pinchBaseScale = 1;
+  let panning = false;
+  let panLastX = 0;
+  let panLastY = 0;
+  let lastTapT = 0;
+  let lastTapX = 0;
+  let lastTapY = 0;
+
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+  function centerSlideEl() {
+    return slides.find((s) => s.slide.style.order === '1') || slides[1];
+  }
+
+  function centerMedia() {
+    const s = centerSlideEl();
+    if (!s) return null;
+    return s.img.hidden ? (s.video.hidden ? null : s.video) : s.img;
+  }
+
+  // Размер видимого изображения внутри элемента (без полей letterbox).
+  function mediaContentBox(media) {
+    const elW = media.offsetWidth;
+    const elH = media.offsetHeight;
+    const natW = media.naturalWidth || media.videoWidth || elW;
+    const natH = media.naturalHeight || media.videoHeight || elH;
+    const k = Math.min(elW / natW, elH / natH);
+    return { w: natW * k, h: natH * k };
+  }
+
+  function applyZoom(animate) {
+    const media = centerMedia();
+    if (!media) return;
+    media.style.transition = animate ? 'transform 0.2s ease-out' : 'none';
+    media.style.transform = `translate(${zoomX}px, ${zoomY}px) scale(${zoomScale})`;
+  }
+
+  function clampPan() {
+    if (zoomScale <= 1) {
+      zoomX = 0;
+      zoomY = 0;
+      return;
+    }
+    const media = centerMedia();
+    if (!media) return;
+    const { w, h } = mediaContentBox(media);
+    const maxX = ((zoomScale - 1) * w) / 2;
+    const maxY = ((zoomScale - 1) * h) / 2;
+    zoomX = clamp(zoomX, -maxX, maxX);
+    zoomY = clamp(zoomY, -maxY, maxY);
+  }
+
+  function resetZoom(animate) {
+    zoomScale = 1;
+    zoomX = 0;
+    zoomY = 0;
+    applyZoom(animate);
+  }
+
+  // Масштабирует кадр к s1, сохраняя экранную точку (fx, fy) на месте.
+  function zoomAt(s1, fx, fy, animate) {
+    const media = centerMedia();
+    if (!media) return;
+    const rect = media.getBoundingClientRect();
+    zoomX += (fx - (rect.left + rect.width / 2)) * (1 - s1 / zoomScale);
+    zoomY += (fy - (rect.top + rect.height / 2)) * (1 - s1 / zoomScale);
+    zoomScale = s1;
+    clampPan();
+    applyZoom(animate);
+  }
+
+  function toggleZoom(x, y) {
+    if (zoomScale > 1) resetZoom(true);
+    else zoomAt(2, x, y, true);
+  }
+
+  function touchDist(touches) {
+    return Math.hypot(
+      touches[0].clientX - touches[1].clientX,
+      touches[0].clientY - touches[1].clientY
+    );
+  }
 
   function press(x, y) {
     if (overlay.hidden || animating) return;
     startX = x;
     startY = y;
     startT = performance.now();
+    if (zoomScale > 1) {
+      // Увеличенный кадр перетаскивается, лента не листает.
+      panning = true;
+      panLastX = x;
+      panLastY = y;
+    } else {
+      panning = false;
+    }
   }
 
   function move(x, y) {
-    if (startX === null || animating) return;
+    if (animating) return;
+    if (panning) {
+      zoomX += x - panLastX;
+      zoomY += y - panLastY;
+      panLastX = x;
+      panLastY = y;
+      clampPan();
+      applyZoom(false);
+      return;
+    }
+    if (startX === null) return;
     const dx = x - startX;
     const dy = y - startY;
     if (!dragging && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
@@ -331,6 +448,12 @@ function createLightbox() {
     const dy = y - startY;
     const elapsed = performance.now() - startT;
     startX = startY = null;
+    if (panning) {
+      panning = false;
+      dragJustHappened = true;
+      setTimeout(() => { dragJustHappened = false; }, 0);
+      return;
+    }
     if (!dragging) return;
     dragging = false;
     dragJustHappened = true;
@@ -350,23 +473,91 @@ function createLightbox() {
     }
   }
 
-  overlay.addEventListener('touchstart', (e) =>
-    press(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
-  overlay.addEventListener('touchmove', (e) =>
-    move(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
-  overlay.addEventListener('touchend', (e) =>
-    release(e.changedTouches[0].clientX, e.changedTouches[0].clientY));
+  function onTouchEnd(e) {
+    // Конец щипка: лёгкий зум возвращаем к единице,
+    // оставшийся палец продолжает пан.
+    if (pinchBaseDist && e.touches.length < 2) {
+      pinchBaseDist = 0;
+      if (zoomScale < 1.15) resetZoom(true);
+      else if (e.touches.length === 1) {
+        panning = true;
+        panLastX = e.touches[0].clientX;
+        panLastY = e.touches[0].clientY;
+        startX = null;
+      }
+      return;
+    }
+    // Двойной тап — увеличить к точке тапа или вернуть как было.
+    if (e.touches.length === 0 && !animating) {
+      const t = e.changedTouches[0];
+      const now = performance.now();
+      if (now - lastTapT < 350 && Math.hypot(t.clientX - lastTapX, t.clientY - lastTapY) < 40) {
+        lastTapT = 0;
+        panning = false;
+        toggleZoom(t.clientX, t.clientY);
+        return;
+      }
+      lastTapT = now;
+      lastTapX = t.clientX;
+      lastTapY = t.clientY;
+    }
+    release(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+  }
+
+  overlay.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2 && !animating) {
+      // Второй палец: начинаем щипок, ленту не листаем.
+      panning = false;
+      dragging = false;
+      startX = null;
+      if (centerMedia()) {
+        pinchBaseDist = touchDist(e.touches);
+        pinchBaseScale = zoomScale;
+      }
+      return;
+    }
+    if (e.touches.length === 1) press(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  overlay.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && pinchBaseDist) {
+      const s = clamp(pinchBaseScale * (touchDist(e.touches) / pinchBaseDist), 1, MAX_ZOOM);
+      const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      const my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      zoomAt(s, mx, my, false);
+      return;
+    }
+    move(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  overlay.addEventListener('touchend', onTouchEnd);
   overlay.addEventListener('mousedown', (e) => press(e.clientX, e.clientY));
   document.addEventListener('mousemove', (e) => move(e.clientX, e.clientY));
   document.addEventListener('mouseup', (e) => release(e.clientX, e.clientY));
+
+  // Колесо мыши и двойной клик — зум на десктопе.
+  overlay.addEventListener('wheel', (e) => {
+    if (overlay.hidden) return;
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.25 : 0.8;
+    const s1 = clamp(zoomScale * factor, 1, MAX_ZOOM);
+    if (s1 === zoomScale) return;
+    zoomAt(s1, e.clientX, e.clientY, false);
+  }, { passive: false });
+  overlay.addEventListener('dblclick', (e) => {
+    if (overlay.hidden) return;
+    toggleZoom(e.clientX, e.clientY);
+  });
 
   window.addEventListener('resize', () => {
     if (!overlay.hidden) renderAll();
   });
 
-  overlay.addEventListener('click', () => {
+  overlay.addEventListener('click', (e) => {
     // Клик, которым закончили перетаскивание, не должен закрывать лайтбокс.
-    if (!dragJustHappened) close();
+    if (dragJustHappened) return;
+    // Тап по самому кадру не закрывает — иначе невозможен двойной тап для зума.
+    const media = centerMedia();
+    if (media && (e.target === media || media.contains(e.target))) return;
+    close();
   });
 
   document.addEventListener('keydown', (e) => {
