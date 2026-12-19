@@ -284,6 +284,27 @@ a { color: var(--amber); }
   margin-top: -0.5em;
 }
 
+/* Разделы внутри галереи: ППУ на Урале / промышленный фен */
+.gallery-subtitle {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600;
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+  margin-top: 2.2rem;
+}
+
+.gallery-subtitle-gap {
+  margin-top: 2.6rem;
+}
+
+.gallery-desc {
+  color: var(--text-dim);
+  font-size: 0.95rem;
+  margin-top: 0.3em;
+  margin-bottom: 1.2em;
+  max-width: 60ch;
+}
+
 .draft-note {
   color: var(--text-dim);
   font-size: 0.85rem;
