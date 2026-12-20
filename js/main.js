@@ -1,10 +1,5 @@
-// Поведение лендинга: навигация, карточки услуг, форма заявки, анимации.
-// Вся работа с сетью (отправка формы) — TODO(backend): бэкенда пока нет.
-
 const form = document.querySelector('#request-form');
 const formError = document.querySelector('#form-error');
-const formSuccess = document.querySelector('#form-success');
-
 function setInvalidField(field, invalid) {
   if (invalid) {
     field.setAttribute('aria-invalid', 'true');
@@ -34,18 +29,13 @@ function validateForm(data) {
   return null;
 }
 
-function submitRequest(data) {
-  // TODO(backend): заменить на отправку в Telegram-бот или на почту заказчика.
-  return new Promise((resolve) => setTimeout(resolve, 400));
-}
-
 function isFieldEmpty(field) {
   return field.tagName === 'SELECT' || field.type === 'tel'
     ? !field.value
     : !field.value.trim();
 }
 
-async function handleSubmit(event) {
+function handleSubmit(event) {
   event.preventDefault();
   const formData = new FormData(form);
   const data = {
@@ -74,21 +64,10 @@ async function handleSubmit(event) {
   }
   hideFormError();
 
-  const submitButton = form.querySelector('button[type="submit"]');
-  submitButton.disabled = true;
-  submitButton.textContent = 'Отправляем…';
-  try {
-    await submitRequest(data);
-    form.reset();
-    formSuccess.hidden = false;
-    formError.hidden = true;
-    submitButton.hidden = true;
-  } catch {
-    showFormError('Не получилось отправить. Позвоните нам — так даже быстрее.');
-  } finally {
-    submitButton.disabled = false;
-    submitButton.textContent = 'Отправить заявку';
-  }
+  const body = [data.name, data.phone, data.service, data.comment].join('\r\n');
+  const address = document.querySelector('.contacts-list a[href^="mailto:"]').href;
+  window.location.href = address + '?subject=' + encodeURIComponent('Заявка на выезд') +
+    '&body=' + encodeURIComponent(body);
 }
 
 form.addEventListener('submit', handleSubmit);
@@ -101,9 +80,8 @@ document.querySelectorAll('.service-card').forEach((card) => {
     const option = [...select.options].find((opt) => opt.value === service);
     if (option) select.value = service;
 
-    formSuccess.hidden = true;
     hideFormError();
-    document.querySelector('#kontakty').scrollIntoView({ behavior: 'smooth' });
+    form.scrollIntoView();
     select.focus({ preventScroll: true });
   });
 });
@@ -575,22 +553,4 @@ document.body.append(lightbox.overlay);
 
 document.querySelectorAll('.gallery-item').forEach((item, galleryIndex) => {
   item.addEventListener('click', () => lightbox.open(galleryIndex));
-});
-
-// Плавное появление секций при скролле.
-const revealObserver = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        revealObserver.unobserve(entry.target);
-      }
-    });
-  },
-  { threshold: 0.1 },
-);
-
-document.querySelectorAll('.section, .steps li, .service-card').forEach((el) => {
-  el.classList.add('reveal');
-  revealObserver.observe(el);
 });
