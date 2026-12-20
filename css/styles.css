@@ -12,12 +12,13 @@
   font-display: swap;
 }
 :root {
-  --ink: #1c211e;
-  --paper: #f5f3eb;
-  --amber: #ff571d;
+  color-scheme: dark;
+  --foreground: #eeeae1;
+  --surface: #151719;
+  --amber: #ed803e;
   --text: white;
   --text-dim: #ddd;
-  --rule: 1px solid #1c211e44;
+  --rule: 1px solid #e3e8e533;
   --label: bold 13px monospace;
   scroll-behavior: smooth;
 }
@@ -36,8 +37,8 @@ p {
   padding: 0;
 }
 body {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--foreground);
   font:
     17px/1.45 Arial,
     sans-serif;
@@ -175,8 +176,8 @@ h1 {
   height: 15px;
 }
 .btn:hover {
-  background: var(--ink);
-  color: white;
+  background: var(--foreground);
+  color: var(--surface);
   text-decoration: none;
 }
 .hero-media {
@@ -189,17 +190,49 @@ h1 {
 .hero-media img {
   display: block;
   width: 100%;
-  filter: drop-shadow(0 18px 10px #25170436);
+  filter: saturate(0.72) drop-shadow(0 14px 10px #0009);
 }
-.hero-media:before {
+.hero-media:before,
+.hero-media:after {
   content: "";
   position: absolute;
-  width: 65%;
-  aspect-ratio: 1;
-  bottom: 6%;
-  right: 10%;
-  border-radius: 50%;
-  background: var(--amber);
+  z-index: -1;
+  pointer-events: none;
+}
+.hero-media:before {
+  inset: -60% -24% -14% -27%;
+  background: url(../assets/gallery-steam-cloud.jpg) center 26% / cover;
+  filter: grayscale(1) blur(3px);
+  opacity: 0.53;
+  mask-image: radial-gradient(
+    ellipse 47% 48% at 59% 51%,
+    black 10%,
+    transparent 100%
+  );
+}
+.hero-media:after {
+  inset: 80% 0 -7%;
+  background: radial-gradient(ellipse, #050606 22%, transparent 69%);
+}
+.hero-sub,
+.section-sub,
+.site-nav,
+figcaption {
+  color: #c5c7c5;
+}
+figcaption:before {
+  color: var(--amber);
+}
+.header-inner .header-phone {
+  background: none;
+  color: var(--foreground);
+  padding-inline: 0;
+}
+.header-inner .header-phone:hover {
+  color: var(--amber);
+}
+.hero {
+  background: linear-gradient(113deg, #131517, #191d20 78%, #131516);
 }
 figcaption {
   position: absolute;
@@ -228,7 +261,7 @@ h2 {
   margin-bottom: 36px;
 }
 #uslugi {
-  background: #e8e7de;
+  background: #1c1f21;
 }
 #uslugi .container {
   display: grid;
@@ -272,7 +305,7 @@ summary {
 }
 .service-card p {
   grid-column: 2;
-  color: #51544e;
+  color: #bfc2c2;
 }
 .service-card:after {
   grid-area: 1/3;
@@ -281,7 +314,7 @@ summary {
 }
 .service-card:hover:after,
 .steps li:before {
-  color: #cc3c00;
+  color: var(--amber);
 }
 .equipment-inner,
 .contacts-inner,
@@ -292,8 +325,8 @@ summary {
 }
 #oborudovanie,
 #galereya {
-  background: var(--ink);
-  color: var(--paper);
+  background: #101213;
+  color: var(--foreground);
 }
 .equipment-media img {
   width: 100%;
@@ -349,7 +382,7 @@ details p {
   margin-bottom: 26px;
 }
 #kontakty {
-  background: var(--amber);
+  background: #222629;
 }
 .contacts-list {
   font-size: clamp(18px, 2vw, 32px);
@@ -375,21 +408,19 @@ textarea {
   display: block;
   width: 100%;
   font-size: 17px;
-  background: var(--paper);
+  background: var(--surface);
   padding: 14px;
   margin-top: 5px;
 }
 [aria-invalid="true"] {
-  outline: 2px solid black;
+  outline: 2px solid var(--amber);
 }
 .request-form button {
-  background: var(--ink);
-  color: white;
   justify-content: center;
 }
 .request-form button:hover {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--foreground);
 }
 .footer-inner {
   font-size: 14px;
@@ -599,10 +630,10 @@ body.lightbox-open {
     position: sticky;
     top: 0;
     z-index: 5;
-    background: var(--paper);
+    background: var(--surface);
   }
   .header-inner .header-phone {
-    padding: 12px;
+    padding: 12px 0;
   }
   .hero-actions {
     row-gap: 15px;
@@ -637,10 +668,7 @@ body.lightbox-open {
     right: 2%;
     margin: 0 0 44px;
   }
-  .hero-media:before {
-    width: 58%;
-    right: 4%;
-  }
+
   figcaption {
     font-size: 10px;
     right: 3%;
