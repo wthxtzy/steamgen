@@ -93,7 +93,7 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="css/styles.css?v=11">
+  <link rel="stylesheet" href="css/styles.css?v=12">
 </head>
 <body>
 
@@ -105,8 +105,9 @@
       </a>
       <nav class="site-nav" aria-label="Основная навигация">
         <a href="#uslugi">Услуги</a>
+        <a href="#price">Стоимость</a>
         <a href="#oborudovanie">Оборудование</a>
-        <a href="#galereya">Галерея</a>
+        <a href="#galereya">Работы</a>
         <a href="#faq">Вопросы</a>
         <a href="#kontakty">Контакты</a>
       </nav>
@@ -126,7 +127,7 @@
         </figure>
         <p class="hero-sub">Выезжаем на объект круглосуточно. Обрабатываем цистерны паром до 250&nbsp;°C, отогреваем технику и&nbsp;снимаем лёд перед заливкой бетона.</p>
         <div class="hero-actions">
-          <a class="btn btn-accent" href="#kontakty">Оставить заявку </a>
+          <a class="btn btn-accent" href="#price">Рассчитать стоимость</a>
           <a class="telegram" href="https://t.me/proparka159perm" target="_blank" rel="noopener">Telegram</a>
         </div>
       </div>
@@ -135,41 +136,67 @@
     <section id="uslugi" class="section">
       <div class="container">
         <h2>Услуги</h2>
-        <p class="section-sub">Выберите услугу для заявки</p>
+        <p class="section-sub">Выберите услугу для расчёта</p>
         <ul class="services-grid">
-          <li><button class="service-card" type="button" data-service="Пропарка ёмкостей, цистерн и резервуаров">
+          <li><button class="service-card" type="button" data-rate="tank" data-service="Пропарка ёмкостей, цистерн и резервуаров">
             <h3>Пропарка цистерн и резервуаров</h3>
             <p>Под огневые ремонтные работы и смену продукта.</p>
           </button></li>
-          <li><button class="service-card" type="button" data-service="Очистка ото льда и снега перед заливкой бетона">
+          <li><button class="service-card" type="button" data-rate="ice" data-service="Очистка ото льда и снега перед заливкой бетона">
             <h3>Очистка ото льда и снега перед заливкой бетона</h3>
             <p>Стройплощадки, склады, гаражи, мосты.</p>
           </button></li>
-          <li><button class="service-card" type="button" data-service="Обогрев и мойка автотранспортной техники">
+          <li><button class="service-card" type="button" data-rate="vehicle" data-service="Обогрев и мойка автотранспортной техники">
             <h3>Обогрев и мойка автотранспорта</h3>
             <p>Разморозка и мойка техники паром.</p>
           </button></li>
-          <li><button class="service-card" type="button" data-service="Очистка парафиновых отложений в нефтяной промышленности">
+          <li><button class="service-card" type="button" data-rate="wax" data-service="Очистка парафиновых отложений">
             <h3>Очистка парафиновых отложений</h3>
             <p>Оборудование и коммуникации в нефтянке.</p>
           </button></li>
-          <li><button class="service-card" type="button" data-service="Разогрев промышленного, коммунального и газового оборудования">
+          <li><button class="service-card" type="button" data-rate="equipment" data-service="Разогрев оборудования">
             <h3>Разогрев оборудования</h3>
             <p>Промышленное, коммунальное, бытовое и газовое.</p>
           </button></li>
-          <li><button class="service-card" type="button" data-service="Разогрев маловязких нефтяных и мазутных продуктов">
+          <li><button class="service-card" type="button" data-rate="oil" data-service="Разогрев нефтепродуктов">
             <h3>Разогрев нефтепродуктов</h3>
             <p>Маловязкие нефтяные и мазутные продукты.</p>
           </button></li>
-          <li><button class="service-card" type="button" data-service="Обслуживание скважин и нефтепромыслов">
+          <li><button class="service-card" type="button" data-rate="well" data-service="Обслуживание скважин и нефтепромыслов">
             <h3>Обслуживание скважин и нефтепромыслов</h3>
             <p>Паровая обработка на промыслах.</p>
           </button></li>
-          <li><button class="service-card" type="button" data-service="Ликвидация разливов нефтепродуктов">
+          <li><button class="service-card" type="button" data-rate="spill" data-service="Ликвидация разливов нефтепродуктов">
             <h3>Ликвидация разливов нефтепродуктов</h3>
             <p>Аварийный разогрев и откачка.</p>
           </button></li>
         </ul>
+      </div>
+    </section>
+
+    <section id="price" class="section" aria-labelledby="price-title" hidden>
+      <div class="container">
+        <h2 id="price-title">Расчёт стоимости</h2>
+        <div class="estimate">
+          <div class="controls">
+            <label for="job">Вид работ</label>
+            <select id="job"></select>
+            <div class="scale">
+              <label for="quantity" id="measure"></label>
+              <strong id="amount"></strong>
+            </div>
+            <input type="range" id="quantity" min="1">
+            <div class="limits" aria-hidden="true"><span>1</span><span id="upper"></span></div>
+            <p id="factor"></p>
+          </div>
+          <div class="quote">
+            <p class="section-sub">Ориентировочная стоимость</p>
+            <output for="job quantity" id="cost"></output>
+            <p id="formula"></p>
+            <p>Расчёт по открытым прайсам, без выезда. Окончательную цену согласуем лично после уточнения условий на объекте.</p>
+            <a class="btn" href="#request-form">Уточнить стоимость</a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -208,146 +235,182 @@
 
     <section id="galereya" class="section section-dark">
       <div class="container">
-        <h2>На объектах</h2>
-        <p class="section-sub">Фото и видео с выездов</p>
-        <h3 class="gallery-subtitle">ППУ на «Урале» — паровой разогрев</h3>
-        <p class="gallery-desc">Передвижная парообразующая установка ППУ 1600/100 на базе «Урала» вырабатывает пар 150–250&nbsp;°C прямо на объекте, без привязки к коммуникациям. Пропариваем ёмкости и цистерны, отогреваем арматуру, технику и трубопроводы, прогреваем бетон и стройматериалы.</p>
-        <ul class="gallery-grid">
-          <li>
-            <button class="gallery-item" type="button" data-caption="Урал с парогенератором: подача шланга к объекту" data-full="assets/gallery-ural-hose.jpg" aria-label="Открыть фото: Урал со шлангом парогенератора">
-              <img src="assets/gallery-ural-hose.jpg" alt="Установка ППУ на базе Урала подаёт пар на объекте" loading="lazy">
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item" type="button" data-caption="Паровое облако над стройплощадкой" data-full="assets/gallery-steam-cloud.jpg" aria-label="Открыть фото: паровое облако над стройплощадкой">
-              <img src="assets/gallery-steam-cloud.jpg" alt="Паровое облако над строительной площадкой у жилых домов" loading="lazy">
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item" type="button" data-caption="Паровая обработка фуры-цистерны" data-full="assets/gallery-tank-steam.jpg" aria-label="Открыть фото: паровая обработка цистерны">
-              <img src="assets/gallery-tank-steam.jpg" alt="Паровая обработка фуры-цистерны" loading="lazy">
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item" type="button" data-caption="Установка ППУ на заснеженной площадке" data-full="assets/gallery-winter-site.jpg" aria-label="Открыть фото: оборудование на заснеженной площадке">
-              <img src="assets/gallery-winter-site.jpg" alt="Оборудование ППУ на заснеженной площадке" loading="lazy">
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item" type="button" data-caption="Урал с установкой ППУ на промышленном объекте" data-full="assets/p14-full.webp" aria-label="Открыть фото: Урал с установкой ППУ на объекте">
-              <img src="assets/p14-thumb.webp" alt="Урал с установкой ППУ на промышленном объекте" loading="lazy">
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item" type="button" data-caption="Пропарка сферической ёмкости: пар подаётся в горловину" data-full="assets/p02-full.webp" aria-label="Открыть фото: пропарка сферической ёмкости">
-              <img src="assets/p02-thumb.webp" alt="Сферическая ёмкость, в горловину которой подают пар" loading="lazy">
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item" type="button" data-caption="Паровое облако внутри ёмкости при обработке изнутри" data-full="assets/p06-full.webp" aria-label="Открыть фото: пар внутри ёмкости">
-              <img src="assets/p06-thumb.webp" alt="Паровое облако внутри ёмкости, шланг для подачи пара" loading="lazy">
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item" type="button" data-caption="Установка ППУ в работе: паровое облако у кузова" data-full="assets/p11-full.webp" aria-label="Открыть фото: установка ППУ в работе">
-              <img src="assets/p11-thumb.webp" alt="Установка ППУ на базе Урала с паровым облаком у кузова" loading="lazy">
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item" type="button" data-caption="Пульт установки: температура пара 158 °C, контроль параметров в реальном времени" data-full="assets/p12-full.webp" aria-label="Открыть фото: пульт установки с параметрами пара">
-              <img src="assets/p12-thumb.webp" alt="Пульт установки: температура пара 158 °C, расход и топливный баланс" loading="lazy">
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item" type="button" data-caption="Бригада у знака «Опасная зона»: подача пара на оборудование" data-full="assets/p15-full.webp" aria-label="Открыть фото: бригада работает с паром у знака опасная зона">
-              <img src="assets/p15-thumb.webp" alt="Двое рабочих с паровым шлангом у знака «Опасная зона»" loading="lazy">
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item" type="button" data-caption="Отогрев трубопроводной арматуры паром" data-full="assets/p16-full.webp" aria-label="Открыть фото: отогрев арматуры паром">
-              <img src="assets/p16-thumb.webp" alt="Рабочий направляет паровую струю на трубопроводную арматуру" loading="lazy">
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item" type="button" data-caption="Пропарка фланцевых соединений на поддоне" data-full="assets/p18-full.webp" aria-label="Открыть фото: пропарка фланцев на поддоне">
-              <img src="assets/p18-thumb.webp" alt="Рабочий пропаривает фланцевые соединения на поддоне, паровое облако" loading="lazy">
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item is-video" type="button" data-type="video" data-caption="Установка ППУ подаёт пар на технику" data-full="assets/gallery-work-video.mp4" aria-label="Смотреть видео: установка ППУ подаёт пар на технику">
-              <img src="assets/video-poster.jpg" alt="Кадр из видео: рабочий направляет паровую струю на асфальтоукладчик" loading="lazy">
-              <span class="play-badge" aria-hidden="true">▶</span>
-              <span class="duration-badge">0:08</span>
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item is-video" type="button" data-type="video" data-caption="Прогрев монолитных конструкций паром: пар идёт с верхних этажей строящегося дома" data-full="assets/vid-monolit.mp4" aria-label="Смотреть видео: прогрев монолитных конструкций паром на стройке">
-              <img src="assets/vid-monolit-poster.webp" alt="Кадр из видео: пар с верхних этажей строящегося многоэтажного дома" loading="lazy">
-              <span class="play-badge" aria-hidden="true">▶</span>
-              <span class="duration-badge">0:19</span>
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item is-video" type="button" data-type="video" data-caption="Пар очищает арматурную сетку ото льда и снега" data-full="assets/vid-rebar-ice.mp4" aria-label="Смотреть видео: пар очищает арматурную сетку ото льда">
-              <img src="assets/vid-rebar-ice-poster.webp" alt="Кадр из видео: паровая струя очищает арматурную сетку ото льда" loading="lazy">
-              <span class="play-badge" aria-hidden="true">▶</span>
-              <span class="duration-badge">0:32</span>
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item is-video" type="button" data-type="video" data-caption="Пропарка крупного фланца: струя пара вычищает загрязнения" data-full="assets/vid-flange.mp4" aria-label="Смотреть видео: пропарка крупного фланца паром">
-              <img src="assets/vid-flange-poster.webp" alt="Кадр из видео: паровая струя пропаривает крупный фланец на поддоне" loading="lazy">
-              <span class="play-badge" aria-hidden="true">▶</span>
-              <span class="duration-badge">0:30</span>
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item is-video" type="button" data-type="video" data-caption="Прогрев стройматериалов на поддоне паром" data-full="assets/vid-materials.mp4" aria-label="Смотреть видео: прогрев стройматериалов паром на стройке">
-              <img src="assets/vid-materials-poster.webp" alt="Кадр из видео: рабочий прогревает материалы на поддоне паром" loading="lazy">
-              <span class="play-badge" aria-hidden="true">▶</span>
-              <span class="duration-badge">0:16</span>
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item is-video" type="button" data-type="video" data-caption="Замер пирометром: после пропарки арматура нагрета почти до 200 °C" data-full="assets/vid-pyrometer.mp4" aria-label="Смотреть видео: замер температуры разогретой паром арматуры">
-              <img src="assets/vid-pyrometer-poster.webp" alt="Кадр из видео: пирометр показывает почти 200 градусов на разогретой арматуре" loading="lazy">
-              <span class="play-badge" aria-hidden="true">▶</span>
-              <span class="duration-badge">0:08</span>
-            </button>
-          </li>
-        </ul>
-        <h3 class="gallery-subtitle gallery-subtitle-gap">Промышленный фен — горячий воздух</h3>
-        <p class="gallery-desc">Вторая единица нашей техники — передвижной промышленный фен. Теплогенератор с трубой для отвода дымовых газов греет цеха и рабочие зоны, дизельный фен TIOGA работает автономно на открытых площадках. Горячий воздух выручает там, где разогрев паром не нужен или его подать нельзя.</p>
-        <ul class="gallery-grid">
-          <li>
-            <button class="gallery-item is-video" type="button" data-type="video" data-caption="Промышленный фен с трубой отвода газов в рабочей зоне цеха" data-full="assets/vid-fen-heater.mp4" aria-label="Смотреть видео: промышленный фен с трубой в цеху">
-              <img src="assets/vid-fen-heater-poster.webp" alt="Кадр из видео: теплогенератор с трубой в рабочей зоне цеха" loading="lazy">
-              <span class="play-badge" aria-hidden="true">▶</span>
-              <span class="duration-badge">0:07</span>
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item is-video" type="button" data-type="video" data-caption="Промышленный фен в цеху: воздуховод и магистрали для подачи горячего воздуха" data-full="assets/vid-fen-workshop.mp4" aria-label="Смотреть видео: промышленный фен в цеху с воздуховодом">
-              <img src="assets/vid-fen-workshop-poster.webp" alt="Кадр из видео: оборудование промышленного фена и воздуховод в цеху" loading="lazy">
-              <span class="play-badge" aria-hidden="true">▶</span>
-              <span class="duration-badge">0:11</span>
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item is-video" type="button" data-type="video" data-caption="Оборудование промышленного фена на объекте перед запуском" data-full="assets/vid-fen-site.mp4" aria-label="Смотреть видео: оборудование фена на объекте перед запуском">
-              <img src="assets/vid-fen-site-poster.webp" alt="Кадр из видео: цех с оборудованием промышленного фена перед запуском" loading="lazy">
-              <span class="play-badge" aria-hidden="true">▶</span>
-              <span class="duration-badge">0:04</span>
-            </button>
-          </li>
-          <li>
-            <button class="gallery-item is-video" type="button" data-type="video" data-caption="Дизельный промышленный фен TIOGA на зимнем объекте" data-full="assets/vid-fen-tioga.mp4" aria-label="Смотреть видео: дизельный фен TIOGA на заснеженном объекте">
-              <img src="assets/vid-fen-tioga-poster.webp" alt="Кадр из видео: синий дизельный фен TIOGA с вентилятором на заснеженном объекте" loading="lazy">
-              <span class="play-badge" aria-hidden="true">▶</span>
-              <span class="duration-badge">0:19</span>
-            </button>
-          </li>
-        </ul>
+        <h2>Работы на объектах</h2>
+        <article class="case">
+          <div>
+            <p class="section-sub">01 &nbsp; / &nbsp; Стройплощадка</p>
+            <h3>Снятие наледи перед заливкой бетона</h3>
+            <p>Снег забивается между прутьями арматуры, а на металле остаётся корка льда. На видео видно, как струя пара проходит вдоль сетки и растапливает лёд в ячейках. На других кадрах — прогрев монолита и материалов на поддоне.</p>
+          </div>
+          <ul class="gallery-grid">
+            <li>
+              <button class="gallery-item is-video" type="button" data-type="video" data-caption="Пар очищает арматурную сетку ото льда и снега" data-full="assets/vid-rebar-ice.mp4" aria-label="Смотреть видео: пар очищает арматурную сетку ото льда">
+                <img src="assets/vid-rebar-ice-poster.webp" alt="Кадр из видео: паровая струя очищает арматурную сетку ото льда" loading="lazy">
+                <span class="play-badge" aria-hidden="true"></span>
+                <span class="duration-badge">0:32</span>
+              </button>
+            </li>
+            <li>
+              <button class="gallery-item" type="button" data-caption="Паровое облако над стройплощадкой" data-full="assets/gallery-steam-cloud.jpg" aria-label="Открыть фото: паровое облако над стройплощадкой">
+                <img src="assets/gallery-steam-cloud.jpg" alt="Паровое облако над строительной площадкой у жилых домов" loading="lazy">
+              </button>
+            </li>
+            <li>
+              <button class="gallery-item is-video" type="button" data-type="video" data-caption="Прогрев монолитных конструкций паром: пар идёт с верхних этажей строящегося дома" data-full="assets/vid-monolit.mp4" aria-label="Смотреть видео: прогрев монолитных конструкций паром на стройке">
+                <img src="assets/vid-monolit-poster.webp" alt="Кадр из видео: пар с верхних этажей строящегося многоэтажного дома" loading="lazy">
+                <span class="play-badge" aria-hidden="true"></span>
+                <span class="duration-badge">0:19</span>
+              </button>
+            </li>
+            <li>
+              <button class="gallery-item is-video" type="button" data-type="video" data-caption="Прогрев стройматериалов на поддоне паром" data-full="assets/vid-materials.mp4" aria-label="Смотреть видео: прогрев стройматериалов паром на стройке">
+                <img src="assets/vid-materials-poster.webp" alt="Кадр из видео: рабочий прогревает материалы на поддоне паром" loading="lazy">
+                <span class="play-badge" aria-hidden="true"></span>
+                <span class="duration-badge">0:16</span>
+              </button>
+            </li>
+          </ul>
+        </article>
+        <article class="case">
+          <div>
+            <p class="section-sub">02 &nbsp; / &nbsp; Цистерны</p>
+            <h3>Пропарка ёмкостей изнутри</h3>
+            <p>От машины к горловине ёмкости протягиваем рукав. Через открытый люк подаём пар внутрь, чтобы прогреть стенки и размягчить остатки продукта. На фото видны подключение рукава и обработка изнутри.</p>
+          </div>
+          <ul class="gallery-grid">
+            <li>
+              <button class="gallery-item" type="button" data-caption="Пропарка сферической ёмкости: пар подаётся в горловину" data-full="assets/p02-full.webp" aria-label="Открыть фото: пропарка сферической ёмкости">
+                <img src="assets/p02-thumb.webp" alt="Сферическая ёмкость, в горловину которой подают пар" loading="lazy">
+              </button>
+            </li>
+            <li>
+              <button class="gallery-item" type="button" data-caption="Паровое облако внутри ёмкости при обработке изнутри" data-full="assets/p06-full.webp" aria-label="Открыть фото: пар внутри ёмкости">
+                <img src="assets/p06-thumb.webp" alt="Паровое облако внутри ёмкости, шланг для подачи пара" loading="lazy">
+              </button>
+            </li>
+            <li>
+              <button class="gallery-item" type="button" data-caption="Паровая обработка фуры-цистерны" data-full="assets/gallery-tank-steam.jpg" aria-label="Открыть фото: паровая обработка цистерны">
+                <img src="assets/gallery-tank-steam.jpg" alt="Паровая обработка фуры-цистерны" loading="lazy">
+              </button>
+            </li>
+            <li>
+              <button class="gallery-item" type="button" data-caption="Урал с парогенератором: подача шланга к объекту" data-full="assets/gallery-ural-hose.jpg" aria-label="Открыть фото: Урал со шлангом парогенератора">
+                <img src="assets/gallery-ural-hose.jpg" alt="Установка ППУ на базе Урала подаёт пар на объекте" loading="lazy">
+              </button>
+            </li>
+          </ul>
+        </article>
+        <article class="case">
+          <div>
+            <p class="section-sub">03 &nbsp; / &nbsp; Трубопроводы</p>
+            <h3>Отогрев арматуры и очистка фланцев</h3>
+            <p>На площадке обрабатываем узлы трубопровода и снятые детали. На видео крупным планом видно, как струя пара вымывает загрязнения с поверхности фланца и из отверстий под крепёж.</p>
+          </div>
+          <ul class="gallery-grid">
+            <li>
+              <button class="gallery-item is-video" type="button" data-type="video" data-caption="Пропарка крупного фланца: струя пара вычищает загрязнения" data-full="assets/vid-flange.mp4" aria-label="Смотреть видео: пропарка крупного фланца паром">
+                <img src="assets/vid-flange-poster.webp" alt="Кадр из видео: паровая струя пропаривает крупный фланец на поддоне" loading="lazy">
+                <span class="play-badge" aria-hidden="true"></span>
+                <span class="duration-badge">0:30</span>
+              </button>
+            </li>
+            <li>
+              <button class="gallery-item" type="button" data-caption="Отогрев трубопроводной арматуры паром" data-full="assets/p16-full.webp" aria-label="Открыть фото: отогрев арматуры паром">
+                <img src="assets/p16-thumb.webp" alt="Рабочий направляет паровую струю на трубопроводную арматуру" loading="lazy">
+              </button>
+            </li>
+            <li>
+              <button class="gallery-item" type="button" data-caption="Пропарка фланцевых соединений на поддоне" data-full="assets/p18-full.webp" aria-label="Открыть фото: пропарка фланцев на поддоне">
+                <img src="assets/p18-thumb.webp" alt="Рабочий пропаривает фланцевые соединения на поддоне, паровое облако" loading="lazy">
+              </button>
+            </li>
+            <li>
+              <button class="gallery-item" type="button" data-caption="Бригада у знака «Опасная зона»: подача пара на оборудование" data-full="assets/p15-full.webp" aria-label="Открыть фото: бригада работает с паром у знака опасная зона">
+                <img src="assets/p15-thumb.webp" alt="Двое рабочих с паровым шлангом у знака «Опасная зона»" loading="lazy">
+              </button>
+            </li>
+          </ul>
+        </article>
+        <article class="case">
+          <div>
+            <p class="section-sub">04 &nbsp; / &nbsp; Техника</p>
+            <h3>Как работает передвижная установка</h3>
+            <p>На зимней площадке «Урал» с парогенератором стоит рядом с техникой. Оператор направляет пар на рабочие узлы асфальтоукладчика. На отдельных кадрах — пульт ППУ и замер температуры поверхности пирометром.</p>
+          </div>
+          <ul class="gallery-grid">
+            <li>
+              <button class="gallery-item is-video" type="button" data-type="video" data-caption="Установка ППУ подаёт пар на технику" data-full="assets/gallery-work-video.mp4" aria-label="Смотреть видео: установка ППУ подаёт пар на технику">
+                <img src="assets/video-poster.jpg" alt="Кадр из видео: рабочий направляет паровую струю на асфальтоукладчик" loading="lazy">
+                <span class="play-badge" aria-hidden="true"></span>
+                <span class="duration-badge">0:08</span>
+              </button>
+            </li>
+            <li>
+              <button class="gallery-item" type="button" data-caption="Урал с установкой ППУ на промышленном объекте" data-full="assets/p14-full.webp" aria-label="Открыть фото: Урал с установкой ППУ на объекте">
+                <img src="assets/p14-thumb.webp" alt="Урал с установкой ППУ на промышленном объекте" loading="lazy">
+              </button>
+            </li>
+            <li>
+              <button class="gallery-item" type="button" data-caption="Пульт установки: температура пара 158 °C, контроль параметров в реальном времени" data-full="assets/p12-full.webp" aria-label="Открыть фото: пульт установки с параметрами пара">
+                <img src="assets/p12-thumb.webp" alt="Пульт установки: температура пара 158 °C, расход и топливный баланс" loading="lazy">
+              </button>
+            </li>
+            <li>
+              <button class="gallery-item is-video" type="button" data-type="video" data-caption="Замер пирометром: после пропарки арматура нагрета почти до 200 °C" data-full="assets/vid-pyrometer.mp4" aria-label="Смотреть видео: замер температуры разогретой паром арматуры">
+                <img src="assets/vid-pyrometer-poster.webp" alt="Кадр из видео: пирометр показывает почти 200 градусов на разогретой арматуре" loading="lazy">
+                <span class="play-badge" aria-hidden="true"></span>
+                <span class="duration-badge">0:08</span>
+              </button>
+            </li>
+            <li>
+              <button class="gallery-item" type="button" data-caption="Установка ППУ на заснеженной площадке" data-full="assets/gallery-winter-site.jpg" aria-label="Открыть фото: оборудование на заснеженной площадке">
+                <img src="assets/gallery-winter-site.jpg" alt="Оборудование ППУ на заснеженной площадке" loading="lazy">
+              </button>
+            </li>
+            <li>
+              <button class="gallery-item" type="button" data-caption="Установка ППУ в работе: паровое облако у кузова" data-full="assets/p11-full.webp" aria-label="Открыть фото: установка ППУ в работе">
+                <img src="assets/p11-thumb.webp" alt="Установка ППУ на базе Урала с паровым облаком у кузова" loading="lazy">
+              </button>
+            </li>
+          </ul>
+        </article>
+        <article class="case">
+          <div>
+            <p class="section-sub">05 &nbsp; / &nbsp; Горячий воздух</p>
+            <h3>Обогрев рабочей зоны в цеху</h3>
+            <p>В цеху горячий воздух от теплогенератора поступает по воздуховоду к месту работы. Для отвода дымовых газов служит отдельная труба. В последнем ролике показан дизельный фен TIOGA на открытой площадке.</p>
+          </div>
+          <ul class="gallery-grid">
+            <li>
+              <button class="gallery-item is-video" type="button" data-type="video" data-caption="Промышленный фен в цеху: воздуховод и магистрали для подачи горячего воздуха" data-full="assets/vid-fen-workshop.mp4" aria-label="Смотреть видео: промышленный фен в цеху с воздуховодом">
+                <img src="assets/vid-fen-workshop-poster.webp" alt="Кадр из видео: оборудование промышленного фена и воздуховод в цеху" loading="lazy">
+                <span class="play-badge" aria-hidden="true"></span>
+                <span class="duration-badge">0:11</span>
+              </button>
+            </li>
+            <li>
+              <button class="gallery-item is-video" type="button" data-type="video" data-caption="Промышленный фен с трубой отвода газов в рабочей зоне цеха" data-full="assets/vid-fen-heater.mp4" aria-label="Смотреть видео: промышленный фен с трубой в цеху">
+                <img src="assets/vid-fen-heater-poster.webp" alt="Кадр из видео: теплогенератор с трубой в рабочей зоне цеха" loading="lazy">
+                <span class="play-badge" aria-hidden="true"></span>
+                <span class="duration-badge">0:07</span>
+              </button>
+            </li>
+            <li>
+              <button class="gallery-item is-video" type="button" data-type="video" data-caption="Оборудование промышленного фена на объекте перед запуском" data-full="assets/vid-fen-site.mp4" aria-label="Смотреть видео: оборудование фена на объекте перед запуском">
+                <img src="assets/vid-fen-site-poster.webp" alt="Кадр из видео: цех с оборудованием промышленного фена перед запуском" loading="lazy">
+                <span class="play-badge" aria-hidden="true"></span>
+                <span class="duration-badge">0:04</span>
+              </button>
+            </li>
+            <li>
+              <button class="gallery-item is-video" type="button" data-type="video" data-caption="Дизельный промышленный фен TIOGA на зимнем объекте" data-full="assets/vid-fen-tioga.mp4" aria-label="Смотреть видео: дизельный фен TIOGA на заснеженном объекте">
+                <img src="assets/vid-fen-tioga-poster.webp" alt="Кадр из видео: синий дизельный фен TIOGA с вентилятором на заснеженном объекте" loading="lazy">
+                <span class="play-badge" aria-hidden="true"></span>
+                <span class="duration-badge">0:19</span>
+              </button>
+            </li>
+          </ul>
+        </article>
       </div>
     </section>
 
@@ -439,6 +502,7 @@
             Комментарий
             <textarea name="comment" rows="3" placeholder="Объект, район, сроки"></textarea>
           </label>
+          <p id="request-summary" hidden></p>
           <button class="btn btn-accent" type="submit">Открыть письмо</button>
           <p class="form-error" role="alert" id="form-error" hidden></p>
           <p>Отправьте готовую заявку в почтовом приложении. Если оно не откроется, позвоните нам.</p>
@@ -455,6 +519,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=9" defer></script>
+  <script src="js/main.js?v=10" defer></script>
 </body>
 </html>

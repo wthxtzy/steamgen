@@ -151,6 +151,7 @@ h1 {
   font-weight: bold;
   color: #161913;
 }
+.quote .btn:after,
 .hero-actions a:after,
 .service-card:after,
 .request-form button:after {
@@ -370,13 +371,133 @@ summary {
 details p {
   margin-top: 16px;
 }
-.gallery-subtitle {
-  margin: 46px 0 14px;
+.estimate,
+.case {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.38fr);
+  gap: 6vw;
+  border-top: var(--rule);
+  padding-top: 36px;
 }
-.gallery-desc {
-  max-width: 780px;
-  color: #d2d3cb;
-  margin-bottom: 26px;
+.estimate {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+}
+.controls select {
+  background: #23272a;
+  margin: 10px 0 28px;
+  text-overflow: ellipsis;
+}
+.scale,
+.limits {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.scale strong {
+  font: 500 28px Oswald;
+  white-space: nowrap;
+}
+.limits {
+  font: var(--label);
+  color: #bfc2c2;
+}
+#quantity {
+  accent-color: var(--amber);
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+#factor,
+.quote p:not(.section-sub),
+.case h3 + p {
+  color: #c4c7c6;
+  line-height: 1.5;
+}
+#factor {
+  margin-top: 20px;
+  max-width: 50ch;
+}
+.quote {
+  padding: clamp(22px, 3vw, 52px);
+  background: #222629;
+}
+.quote output {
+  display: block;
+  font: 600 clamp(52px, 5vw, 82px)/1.2 Oswald;
+  margin: 12px 0 8px;
+  letter-spacing: -0.035em;
+}
+#formula {
+  font: var(--label);
+  margin-bottom: 20px;
+}
+.quote .btn {
+  margin-top: 24px;
+}
+.case {
+  padding-bottom: 48px;
+}
+.case:last-child {
+  padding-bottom: 0;
+}
+.case .section-sub {
+  color: var(--amber);
+}
+.case h3 {
+  font-size: clamp(28px, 2.7vw, 44px);
+  margin: 18px 0;
+  text-wrap: balance;
+}
+.case .gallery-grid {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  align-self: start;
+}
+.case li:first-child {
+  grid-area: 1/1/4/3;
+}
+.case li:first-child button,
+.case li:first-child img {
+  height: 100%;
+}
+.case li:first-child img {
+  position: absolute;
+  inset: 0;
+}
+.case li:nth-last-child(6):first-child {
+  grid-row: 1/3;
+}
+@media (max-width: 800px) {
+  .case,
+  .estimate {
+    grid-template-columns: 100%;
+    gap: 24px;
+    padding-top: 24px;
+  }
+  #factor,
+  .quote p:not(.section-sub),
+  .case h3 + p {
+    font-size: 15px;
+  }
+  #price h2 {
+    font-size: clamp(32px, 9.8vw, 50px);
+    margin-bottom: 24px;
+  }
+  .case h3 {
+    margin: 12px 0;
+  }
+  .case li:not(:first-child) .play-badge {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+  }
+  .case li:not(:first-child) .duration-badge {
+    bottom: 2px;
+    right: 2px;
+    font-size: 10px;
+  }
 }
 #kontakty {
   background: #222629;
@@ -478,6 +599,11 @@ textarea {
   pointer-events: none;
 }
 
+.play-badge:before {
+  content: "";
+  border-left: 0.8em solid currentColor;
+  border-block: 0.5em solid transparent;
+}
 .is-video .duration-badge {
   position: absolute;
   right: 8px;
@@ -605,9 +731,6 @@ body.lightbox-open {
   cursor: pointer;
 }
 
-.gallery-grid {
-  grid-template-columns: repeat(4, 1fr);
-}
 @media (max-width: 1050px) {
   .site-nav {
     display: none;
