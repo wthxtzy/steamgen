@@ -96,9 +96,6 @@ h2 {
 .logo {
   gap: 12px;
 }
-.logo svg {
-  color: var(--amber);
-}
 .header-phone {
   font-size: 23px;
   letter-spacing: 0;
@@ -648,8 +645,8 @@ body.lightbox-open {
   .logo {
     gap: 6px;
   }
-  .logo svg {
-    width: 29px;
+  .logo img {
+    width: 28px;
     height: 28px;
   }
   .header-inner {
