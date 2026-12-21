@@ -151,7 +151,6 @@ h1 {
   font-weight: bold;
   color: #161913;
 }
-.quote .btn:after,
 .hero-actions a:after,
 .service-card:after,
 .request-form button:after {
@@ -371,7 +370,6 @@ summary {
 details p {
   margin-top: 16px;
 }
-.estimate,
 .case {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.38fr);
@@ -379,62 +377,9 @@ details p {
   border-top: var(--rule);
   padding-top: 36px;
 }
-.estimate {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
-}
-.controls select {
-  background: #23272a;
-  margin: 10px 0 28px;
-  text-overflow: ellipsis;
-}
-.scale,
-.limits {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.scale strong {
-  font: 500 28px Oswald;
-  white-space: nowrap;
-}
-.limits {
-  font: var(--label);
-  color: #bfc2c2;
-}
-#quantity {
-  accent-color: var(--amber);
-  height: 44px;
-  padding: 0;
-  margin: 0;
-  cursor: pointer;
-}
-#factor,
-.quote p:not(.section-sub),
 .case h3 + p {
   color: #c4c7c6;
   line-height: 1.5;
-}
-#factor {
-  margin-top: 20px;
-  max-width: 50ch;
-}
-.quote {
-  padding: clamp(22px, 3vw, 52px);
-  background: #222629;
-}
-.quote output {
-  display: block;
-  font: 600 clamp(52px, 5vw, 82px)/1.2 Oswald;
-  margin: 12px 0 8px;
-  letter-spacing: -0.035em;
-}
-#formula {
-  font: var(--label);
-  margin-bottom: 20px;
-}
-.quote .btn {
-  margin-top: 24px;
 }
 .case {
   padding-bottom: 48px;
@@ -470,20 +415,13 @@ details p {
   grid-row: 1/3;
 }
 @media (max-width: 800px) {
-  .case,
-  .estimate {
+  .case {
     grid-template-columns: 100%;
     gap: 24px;
     padding-top: 24px;
   }
-  #factor,
-  .quote p:not(.section-sub),
   .case h3 + p {
     font-size: 15px;
-  }
-  #price h2 {
-    font-size: clamp(32px, 9.8vw, 50px);
-    margin-bottom: 24px;
   }
   .case h3 {
     margin: 12px 0;

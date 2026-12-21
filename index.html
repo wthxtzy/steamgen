@@ -93,7 +93,7 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="css/styles.css?v=12">
+  <link rel="stylesheet" href="css/styles.css?v=13">
 </head>
 <body>
 
@@ -105,7 +105,6 @@
       </a>
       <nav class="site-nav" aria-label="Основная навигация">
         <a href="#uslugi">Услуги</a>
-        <a href="#price">Стоимость</a>
         <a href="#oborudovanie">Оборудование</a>
         <a href="#galereya">Работы</a>
         <a href="#faq">Вопросы</a>
@@ -127,7 +126,7 @@
         </figure>
         <p class="hero-sub">Выезжаем на объект круглосуточно. Обрабатываем цистерны паром до 250&nbsp;°C, отогреваем технику и&nbsp;снимаем лёд перед заливкой бетона.</p>
         <div class="hero-actions">
-          <a class="btn btn-accent" href="#price">Рассчитать стоимость</a>
+          <a class="btn btn-accent" href="#request-form">Оставить заявку</a>
           <a class="telegram" href="https://t.me/proparka159perm" target="_blank" rel="noopener">Telegram</a>
         </div>
       </div>
@@ -136,67 +135,41 @@
     <section id="uslugi" class="section">
       <div class="container">
         <h2>Услуги</h2>
-        <p class="section-sub">Выберите услугу для расчёта</p>
+        <p class="section-sub">Выберите услугу для заявки</p>
         <ul class="services-grid">
-          <li><button class="service-card" type="button" data-rate="tank" data-service="Пропарка ёмкостей, цистерн и резервуаров">
+          <li><button class="service-card" type="button" data-service="Пропарка ёмкостей, цистерн и резервуаров">
             <h3>Пропарка цистерн и резервуаров</h3>
             <p>Под огневые ремонтные работы и смену продукта.</p>
           </button></li>
-          <li><button class="service-card" type="button" data-rate="ice" data-service="Очистка ото льда и снега перед заливкой бетона">
+          <li><button class="service-card" type="button" data-service="Очистка ото льда и снега перед заливкой бетона">
             <h3>Очистка ото льда и снега перед заливкой бетона</h3>
             <p>Стройплощадки, склады, гаражи, мосты.</p>
           </button></li>
-          <li><button class="service-card" type="button" data-rate="vehicle" data-service="Обогрев и мойка автотранспортной техники">
+          <li><button class="service-card" type="button" data-service="Обогрев и мойка автотранспортной техники">
             <h3>Обогрев и мойка автотранспорта</h3>
             <p>Разморозка и мойка техники паром.</p>
           </button></li>
-          <li><button class="service-card" type="button" data-rate="wax" data-service="Очистка парафиновых отложений">
+          <li><button class="service-card" type="button" data-service="Очистка парафиновых отложений">
             <h3>Очистка парафиновых отложений</h3>
             <p>Оборудование и коммуникации в нефтянке.</p>
           </button></li>
-          <li><button class="service-card" type="button" data-rate="equipment" data-service="Разогрев оборудования">
+          <li><button class="service-card" type="button" data-service="Разогрев оборудования">
             <h3>Разогрев оборудования</h3>
             <p>Промышленное, коммунальное, бытовое и газовое.</p>
           </button></li>
-          <li><button class="service-card" type="button" data-rate="oil" data-service="Разогрев нефтепродуктов">
+          <li><button class="service-card" type="button" data-service="Разогрев нефтепродуктов">
             <h3>Разогрев нефтепродуктов</h3>
             <p>Маловязкие нефтяные и мазутные продукты.</p>
           </button></li>
-          <li><button class="service-card" type="button" data-rate="well" data-service="Обслуживание скважин и нефтепромыслов">
+          <li><button class="service-card" type="button" data-service="Обслуживание скважин и нефтепромыслов">
             <h3>Обслуживание скважин и нефтепромыслов</h3>
             <p>Паровая обработка на промыслах.</p>
           </button></li>
-          <li><button class="service-card" type="button" data-rate="spill" data-service="Ликвидация разливов нефтепродуктов">
+          <li><button class="service-card" type="button" data-service="Ликвидация разливов нефтепродуктов">
             <h3>Ликвидация разливов нефтепродуктов</h3>
             <p>Аварийный разогрев и откачка.</p>
           </button></li>
         </ul>
-      </div>
-    </section>
-
-    <section id="price" class="section" aria-labelledby="price-title" hidden>
-      <div class="container">
-        <h2 id="price-title">Расчёт стоимости</h2>
-        <div class="estimate">
-          <div class="controls">
-            <label for="job">Вид работ</label>
-            <select id="job"></select>
-            <div class="scale">
-              <label for="quantity" id="measure"></label>
-              <strong id="amount"></strong>
-            </div>
-            <input type="range" id="quantity" min="1">
-            <div class="limits" aria-hidden="true"><span>1</span><span id="upper"></span></div>
-            <p id="factor"></p>
-          </div>
-          <div class="quote">
-            <p class="section-sub">Ориентировочная стоимость</p>
-            <output for="job quantity" id="cost"></output>
-            <p id="formula"></p>
-            <p>Расчёт по открытым прайсам, без выезда. Окончательную цену согласуем лично после уточнения условий на объекте.</p>
-            <a class="btn" href="#request-form">Уточнить стоимость</a>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -377,8 +350,8 @@
         <article class="case">
           <div>
             <p class="section-sub">05 &nbsp; / &nbsp; Горячий воздух</p>
-            <h3>Обогрев рабочей зоны в цеху</h3>
-            <p>В цеху горячий воздух от теплогенератора поступает по воздуховоду к месту работы. Для отвода дымовых газов служит отдельная труба. В последнем ролике показан дизельный фен TIOGA на открытой площадке.</p>
+            <h3>Промышленный фен TIOGA Air Heaters</h3>
+            <p>Промышленный фен подаёт горячий воздух по воздуховоду прямо в рабочую зону цеха. Для отвода дымовых газов служит отдельная труба. В последнем ролике видно, как дизельный фен работает на открытой площадке.</p>
           </div>
           <ul class="gallery-grid">
             <li>
@@ -390,7 +363,7 @@
             </li>
             <li>
               <button class="gallery-item is-video" type="button" data-type="video" data-caption="Промышленный фен с трубой отвода газов в рабочей зоне цеха" data-full="assets/vid-fen-heater.mp4" aria-label="Смотреть видео: промышленный фен с трубой в цеху">
-                <img src="assets/vid-fen-heater-poster.webp" alt="Кадр из видео: теплогенератор с трубой в рабочей зоне цеха" loading="lazy">
+                <img src="assets/vid-fen-heater-poster.webp" alt="Кадр из видео: промышленный фен с трубой в рабочей зоне цеха" loading="lazy">
                 <span class="play-badge" aria-hidden="true"></span>
                 <span class="duration-badge">0:07</span>
               </button>
@@ -403,8 +376,8 @@
               </button>
             </li>
             <li>
-              <button class="gallery-item is-video" type="button" data-type="video" data-caption="Дизельный промышленный фен TIOGA на зимнем объекте" data-full="assets/vid-fen-tioga.mp4" aria-label="Смотреть видео: дизельный фен TIOGA на заснеженном объекте">
-                <img src="assets/vid-fen-tioga-poster.webp" alt="Кадр из видео: синий дизельный фен TIOGA с вентилятором на заснеженном объекте" loading="lazy">
+              <button class="gallery-item is-video" type="button" data-type="video" data-caption="Дизельный промышленный фен TIOGA Air Heaters на зимнем объекте" data-full="assets/vid-fen-tioga.mp4" aria-label="Смотреть видео: дизельный фен TIOGA Air Heaters на заснеженном объекте">
+                <img src="assets/vid-fen-tioga-poster.webp" alt="Кадр из видео: синий дизельный фен TIOGA Air Heaters с вентилятором на заснеженном объекте" loading="lazy">
                 <span class="play-badge" aria-hidden="true"></span>
                 <span class="duration-badge">0:19</span>
               </button>
@@ -502,7 +475,6 @@
             Комментарий
             <textarea name="comment" rows="3" placeholder="Объект, район, сроки"></textarea>
           </label>
-          <p id="request-summary" hidden></p>
           <button class="btn btn-accent" type="submit">Открыть письмо</button>
           <p class="form-error" role="alert" id="form-error" hidden></p>
           <p>Отправьте готовую заявку в почтовом приложении. Если оно не откроется, позвоните нам.</p>
@@ -519,6 +491,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=10" defer></script>
+  <script src="js/main.js?v=11" defer></script>
 </body>
 </html>

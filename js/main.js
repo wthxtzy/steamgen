@@ -64,7 +64,7 @@ function handleSubmit(event) {
   }
   hideFormError();
 
-  const body = [data.name, data.phone, data.service, summary.hidden ? '' : summary.textContent, data.comment].filter(Boolean).join('\r\n');
+  const body = [data.name, data.phone, data.service, data.comment].filter(Boolean).join('\r\n');
   const address = document.querySelector('.contacts-list a[href^="mailto:"]').href;
   window.location.href = address + '?subject=' + encodeURIComponent('Заявка на выезд') +
     '&body=' + encodeURIComponent(body);
@@ -72,76 +72,16 @@ function handleSubmit(event) {
 
 form.addEventListener('submit', handleSubmit);
 
-// Временные ориентиры и источники приведены в PRICING.md.
-const hourly = { label: 'Время работы ППУ', unit: 'ч', max: 24, initial: 4, rate: 2900 };
-const rates = {
-  tank: { label: 'Объём ёмкости', unit: 'м³', max: 100, initial: 25, rate: 350,
-    title: 'Пропарка цистерн', hint: 'На время пропарки влияют тип продукта и количество осадка на стенках.' },
-  ice: { label: 'Площадь обработки', unit: 'м²', max: 1000, initial: 250, rate: 130,
-    title: 'Очистка от снега и льда', hint: 'Укажите только участок со снегом и наледью. Стоимость зависит от толщины льда и доступа к арматуре.' },
-  vehicle: { ...hourly, title: 'Отогрев и мойка техники', hint: 'Учитывайте количество машин и степень обмерзания узлов.' },
-  wax: { ...hourly, title: 'Удаление парафина', hint: 'Время очистки зависит от длины трубопровода и толщины отложений.' },
-  equipment: { ...hourly, title: 'Разогрев оборудования', hint: 'Для уточнения времени понадобятся размеры и начальная температура оборудования.' },
-  oil: { ...hourly, title: 'Разогрев нефтепродуктов', hint: 'Уточните вид продукта, объём и требуемую температуру нагрева.' },
-  well: { ...hourly, title: 'Обслуживание скважин', hint: 'Учтена только работа ППУ. Переезды между скважинами рассчитываем отдельно.' },
-  spill: { ...hourly, title: 'Разливы нефтепродуктов', hint: 'Только работа ППУ на месте разлива. Откачка, вывоз и утилизация в расчёт не входят.' },
-};
-
-const price = document.querySelector('#price');
-const job = price.querySelector('#job');
-const quantity = price.querySelector('#quantity');
-const summary = form.querySelector('#request-summary');
-const cost = price.querySelector('#cost');
-const format = new Intl.NumberFormat('ru-RU', { useGrouping: 'always' });
-const services = new Map();
-
-function calculate() {
-  const { unit, rate } = rates[job.value];
-  const amount = format.format(quantity.valueAsNumber) + ' ' + unit;
-  quantity.setAttribute('aria-valuetext', amount);
-  price.querySelector('#amount').textContent = amount;
-  price.querySelector('#formula').textContent = amount + ' × ' + format.format(rate) + ' ₽/' + unit;
-  cost.value = format.format(quantity.valueAsNumber * rate) + ' ₽';
-}
-
-function selectJob() {
-  const current = rates[job.value];
-  price.querySelector('#measure').textContent = current.label;
-  price.querySelector('#factor').textContent = current.hint;
-  quantity.max = current.max;
-  quantity.value = current.initial;
-  price.querySelector('#upper').textContent = format.format(current.max) + ' ' + current.unit;
-  calculate();
-}
-
 document.querySelectorAll('.service-card').forEach((card) => {
-  const key = card.dataset.rate;
-  services.set(key, card.dataset.service);
-  job.add(new Option(rates[key].title, key));
   card.addEventListener('click', () => {
-    job.value = key;
-    selectJob();
-    price.scrollIntoView();
-    job.focus({ preventScroll: true });
+    const select = form.elements.service;
+    select.value = card.dataset.service;
+    setInvalidField(select, false);
+    hideFormError();
+    form.scrollIntoView();
+    select.focus({ preventScroll: true });
   });
 });
-
-job.addEventListener('change', selectJob);
-quantity.addEventListener('input', calculate);
-job.value = 'ice';
-selectJob();
-price.hidden = false;
-
-price.querySelector('a').addEventListener('click', () => {
-  form.elements.service.value = services.get(job.value);
-  summary.textContent = rates[job.value].label + ' — ' + quantity.getAttribute('aria-valuetext') +
-    '. Ориентир без выезда — ' + cost.value + '.';
-  summary.hidden = false;
-  setInvalidField(form.elements.service, false);
-  hideFormError();
-  form.elements.name.focus({ preventScroll: true });
-});
-form.elements.service.addEventListener('change', () => { summary.hidden = true; });
 
 // Лайтбокс галереи: бесконечная лента кадров — как системная галерея на телефоне.
 // Кадр следует за пальцем, переход едет по ленте без «отскока», соседние кадры
